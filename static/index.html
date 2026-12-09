@@ -6,81 +6,104 @@
 <title>Ranchi Civic Map | Report problems in your area</title>
 <meta name="description" content="Report potholes, water-logging, garbage and broken street lights in Ranchi on a map, and back reports from your neighbours.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ffc6e0' stroke='%231f1b3d' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <div>
-    <h1>Ranchi Civic Map</h1>
-    <p class="sub">See what is broken near you. Back a report, or add one.</p>
+  <div class="brand">
+    <h1 data-i18n="title">Ranchi Civic Map</h1>
+    <p class="sub" data-i18n="sub">See what is broken near you. Back a report, or add one.</p>
   </div>
-  <button type="button" class="btn solid" id="report-btn">Report an issue</button>
+  <div class="top-actions">
+    <a class="btn" href="stats.html" data-i18n="statsLink">Statistics</a>
+    <button type="button" class="chip" id="lang-toggle" aria-label="Switch language">हिन्दी</button>
+    <button type="button" class="chip" id="theme-toggle" aria-label="Switch between light and dark theme">Dark</button>
+    <button type="button" class="btn solid" id="report-btn" data-i18n="report">Report an issue</button>
+  </div>
 </header>
 
 <div class="layout">
-  <section class="map-wrap" aria-label="Map of reported issues">
+  <section class="map-wrap" aria-label="Map of reported issues" data-i18n-label="mapLabel">
     <div id="map" role="application" aria-label="Interactive map of Ranchi"></div>
+    <form class="search" id="search" role="search">
+      <input type="search" id="q" maxlength="80" autocomplete="off" data-i18n-ph="searchPh" data-i18n-label="searchPh" placeholder="Search a place in Ranchi" aria-label="Search a place in Ranchi">
+      <button type="submit" class="btn solid" id="search-btn" data-i18n="search">Search</button>
+      <ul class="results" id="results" hidden></ul>
+    </form>
     <div class="banner" id="banner" role="status" hidden>
-      <span id="banner-text">Tap the map to place the pin.</span>
-      <button type="button" class="link" id="banner-cancel">Cancel</button>
+      <span id="banner-text" data-i18n="tapMap">Tap the map to place the pin.</span>
+      <button type="button" class="link" id="banner-cancel" data-i18n="cancel">Cancel</button>
     </div>
     <div class="map-tools">
-      <button type="button" class="chip" id="heat-toggle" aria-pressed="false">Heatmap</button>
+      <button type="button" class="chip" id="heat-toggle" aria-pressed="false" data-i18n="heatmap">Heatmap</button>
     </div>
   </section>
 
   <aside class="panel" aria-label="Reports">
     <div class="stats" id="stats" aria-live="polite"></div>
 
-    <div class="filters" role="group" aria-label="Filter reports">
-      <label>Type
-        <select id="f-category"><option value="">All types</option></select>
+    <div class="filters" role="group" aria-label="Filter reports" data-i18n-label="filterLabel">
+      <label><span data-i18n="type">Type</span>
+        <select id="f-category"></select>
       </label>
-      <label>Status
-        <select id="f-status">
-          <option value="">All</option>
-          <option value="open">Open</option>
-          <option value="in_progress">In progress</option>
-          <option value="resolved">Resolved</option>
-        </select>
+      <label><span data-i18n="status">Status</span>
+        <select id="f-status"></select>
+      </label>
+      <label><span data-i18n="area">Area</span>
+        <select id="f-area"></select>
       </label>
     </div>
 
     <ul class="list" id="list"></ul>
-    <p class="empty" id="empty" hidden>No reports match. Be the first to add one.</p>
+    <p class="empty" id="empty" hidden data-i18n="empty">No reports match. Be the first to add one.</p>
+    <p class="disclaimer" data-i18n="disclaimer">Reports are submitted by members of the public. This site is not an official complaint channel.</p>
   </aside>
 </div>
 
 <form class="sheet" id="form" hidden novalidate aria-labelledby="form-h">
-  <h2 id="form-h">New report</h2>
+  <h2 id="form-h" data-i18n="newReport">New report</h2>
   <p class="coords" id="coords"></p>
 
   <fieldset>
-    <legend>What is the problem?</legend>
+    <legend data-i18n="whatProblem">What is the problem?</legend>
     <div class="chips" id="cats"></div>
   </fieldset>
 
-  <label>Short title
-    <input id="title" maxlength="80" autocomplete="off" placeholder="Deep pothole near the market">
+  <label><span data-i18n="titleLabel">Short title</span>
+    <input id="title" maxlength="80" autocomplete="off" data-i18n-ph="titlePh" placeholder="Deep pothole near the market">
   </label>
-  <label>More detail (optional)
-    <textarea id="desc" maxlength="500" rows="3" placeholder="What did you see? Who does it affect?"></textarea>
+  <label><span data-i18n="descLabel">More detail (optional)</span>
+    <textarea id="desc" maxlength="500" rows="3" data-i18n-ph="descPh" placeholder="What did you see? Who does it affect?"></textarea>
   </label>
+
+  <div class="photo-field">
+    <label class="btn" for="photo" data-i18n="addPhoto">Add a photo (optional)</label>
+    <input type="file" id="photo" accept="image/*" hidden>
+    <div class="photo-preview" id="photo-preview" hidden>
+      <img id="photo-img" alt="">
+      <button type="button" class="link" id="photo-remove" data-i18n="removePhoto">Remove photo</button>
+    </div>
+  </div>
 
   <p class="msg" id="msg" role="alert" hidden></p>
   <div class="dup" id="dup" hidden>
-    <button type="button" class="btn" id="dup-vote">Back that report instead</button>
-    <button type="button" class="btn" id="dup-force">Report anyway</button>
+    <button type="button" class="btn" id="dup-vote" data-i18n="dupVote">Back that report instead</button>
+    <button type="button" class="btn" id="dup-force" data-i18n="dupForce">Report anyway</button>
   </div>
 
   <div class="row">
-    <button type="button" class="btn" id="locate">Use my location</button>
-    <button type="button" class="btn" id="cancel">Cancel</button>
-    <button type="submit" class="btn solid" id="send">Send report</button>
+    <button type="button" class="btn" id="locate" data-i18n="locate">Use my location</button>
+    <button type="button" class="btn" id="cancel" data-i18n="cancel">Cancel</button>
+    <button type="submit" class="btn solid" id="send" data-i18n="send">Send report</button>
   </div>
 </form>
 
@@ -88,6 +111,8 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

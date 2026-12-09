@@ -13,6 +13,21 @@ A small web app where people in Ranchi report potholes, water-logging, garbage, 
 - Reports outside Ranchi are refused. Links are limited to keep spam out. A visitor can send 5 reports an hour.
 - Admin actions (mark in progress / resolved, delete spam) need an `ADMIN_TOKEN`. Leave it empty and they are off.
 
+## Areas, CSV and email alerts
+
+- **Areas:** every report is placed in the nearest of about 17 Ranchi localities (`app/areas.py`) and can be filtered by area. The centre points are approximate and are not official ward boundaries. Edit the list to fix a position or add a locality.
+- **CSV:** on `/admin`, "Download CSV" saves every report (with area, status, support count and a map link). Cells that start with `=`, `+`, `-` or `@` get a leading apostrophe so spreadsheets cannot run them as formulas.
+- **Email alert:** set `ALERT_TO` plus either `RESEND_API_KEY` or the `SMTP_*` values (see `.env.example`). Mail is sent after the report is saved, a mail failure never breaks a report, and at most `ALERT_MAX_PER_HOUR` (20) alerts go out per hour. Render's free plan blocks SMTP ports, so use Resend there: sign up at resend.com, create an API key, set `RESEND_API_KEY`, and set `ALERT_TO` to the e-mail you signed up with.
+
+## Replies, reopening, statistics, search and install
+
+- **Official reply:** on `/admin`, type a short public reply under a report and press "Save reply", or write it while changing the status. The reply appears on the report card for everyone. Every status change and reply is kept in the `updates` table, which is also how "time to resolve" is measured.
+- **"Still not fixed":** residents can press it on a resolved report, once each. When `REOPEN_THRESHOLD` (default 3) different people have done so, the report is reopened and a note says why.
+- **Statistics:** `/stats.html` shows reports by type and area, new reports per week, how many are resolved, and the median days to resolve. It shows only totals, nothing personal. Reports resolved before this update have no recorded time, so they are left out of the resolve-time figures.
+- **Clusters:** nearby pins merge into a numbered circle when zoomed out.
+- **Place search:** the box on the map asks OpenStreetMap's Nominatim service, limited to Ranchi, at most one request a second. The search text is sent to OpenStreetMap.
+- **Install on a phone:** the app is a PWA. In Chrome, open the menu and choose "Add to Home screen" (or "Install app"). Only the page files are cached; reports always come from the server.
+
 ## Run it on your computer
 
 ```bash
